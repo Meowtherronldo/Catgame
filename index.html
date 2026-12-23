@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang"en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Catgame - Cozy Wool Shop</title>
+        <style>
+{ box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background:
+    radial-gradient(circle at 20% 20%, rgba(232, 213, 196, 0.7), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(203, 224, 211, 0.7), transparent 45%),
+    #f3ead8;
+    font-family: "Georgia", serif;
+    color: #4a3f35;
+    overflow: hidden;
+}
+.frame {
+    position: relative;
+    padding: 14px;
+    background: #fbf6eb;
+    border: 3px solid #8c7a6b;
+    border-radius: 12px;
+    box-shadow: 0 14px 35px rgba(74, 63, 53, 0.16);
+}
+canvas {
+    display: block;
+    width: 800px;
+    height: 500px;
+    image-rendering: pixelated;
+    border: 2px solid #b5a393;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.pill {
+    background: #efe5d1;
+    border: 1px solid #c9b8a3;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: bold;
+}
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+button {
+    font-family: "Georgia", serif;
+    background: #d8e2dc;
+    color: #3d352e;
+    border: 2px solid #7d8f85;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.08s ease, background 0.15s ease;
+}
+button:hover:not(:disabled) { background: #c5d6cc; transform: translateY(-1px); }
+button:disabled { opacity: 0.48; cursor: not-allowed; }
+.btn-warm { background: #f2cc8f; border-color: #b58c4d; }
+.btn-warm:hover:not(:disabled) { background: #e8bd76; }
+.overlay {
+    position: absolute;
+    inset: 14px;
+    background: rgba(251, 246, 235, 0.92);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 12px;
+}
+.overlay.hidden { display: none; }
+.overlay h1 { margin: 0; font-size: 28px; color: #5c4b3c; }
+.overlay p { margin: 0; max-width: 460px; line-height: 1.5; }
+</style>
+</head>
+<body>
+    <div class=
