@@ -552,3 +552,27 @@ button.small {
         eatGhosts: true
     }
 ];
+
+// ---------- 3. PERSISTENT STATE ----------
+let highScore = parseInt(localStorage.getItem(STORAGE_KEYS.HIGH_SCORE) || '0', 10);
+let chudCoins = parseInt(localStorage.getItem(STORAGE_KEYS.COINS) || '0', 10);
+let unlockedSkins = ['larper'];
+try{
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.UNLOCKED_SKINS));
+    if (Array.isArray(saved) && saved.length) unlocked.Skins = saved;
+} catch (_) {}
+let equippedSkinsId = localStorage.getItem(STORAGE_KEYS.EQUIPPED_SKIN) || 'larper';
+if (!SKINS.some(s => s.id === equippedSkinId)) equippedSkinId = 'larper';
+let isMuted = localStorage.getItem(STORAGE_KEYS.MUTED) === 'true';
+
+function saveData() {
+    localStorage.setItem(STORAGE_KEYS.HIGH_SCORE, String(highScore));
+    localStorage.setItem(STORAGE_KEYS.COINS, String(chudCoins));
+    localStorage.setItem(STORAGE_KEYS.UNLOCKED_SKINS, JSON.stringify(unlockedSkins));
+    localStorage.setItem(STORAGE_KEYS.EQUIPPED_SKIN, equippedSkinId);
+    localStorage.setItem(STORAGE_KEYS.MUTED, String(isMuted));
+}
+
+function getSkin() {
+    return SKINS.find(s => s.id === equippedSkinsId) || SKINS[0];
+}
