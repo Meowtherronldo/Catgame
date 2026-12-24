@@ -730,3 +730,39 @@ sfxDie() { this.playTone(220, 'sawtooth', 0.25, 0.12); setTimeout(() => this.pla
      const goHighEl = document.getElementById('goHigh');
      const goCoinsEl = document.getElementById('goCoins');
 
+      // ---------- 6. GAME CONSTANTS & STATE ----------
+      const GRID = 25;
+      const TILE = canvas.width / GRID; // 24px
+
+       let gameState = 'menu'; // menu | playing | paused | gameover | shop | info
+       let returnFromShop = 'menu';
+
+       let snake = [];
+       let dir = { x: 1, y: 0 };
+       let nextDir = { x: 1, y: 0 };
+
+       let score = 0;
+       let sessionCoins = 0;
+       let wallInset = 0; // shrinks arena
+
+       let food = null;
+       let coinItem = null;
+       let speedItem = null;
+       let invisItem = null;
+       let wallPassItem = null;
+       let poisonClouds = [];
+       let ghosts = [];
+       let highestGhostCountSpawned = 0;
+
+       let speedTimer = 0;
+       let invisTimer = 0;
+       let wallPassTimer = 0;
+
+       // Power-up despawn duration (10 seconds)
+       const POWERUP_LIFETIME = 10000;
+
+       let moveAccum = 0;
+       let ghostAccum = 0;
+       let lastTime = 0;
+       let animTime = 0;
+       let toastTimeout = null;
