@@ -486,3 +486,69 @@ button.small {
                </div>
             </div>
         </div>
+
+<script>
+  // ---------- 1. STORAGE KEYS ----------
+  const STORAGE_KEYS = {
+    HIGH_SCORE: 'snakiee_chud_score',
+    COINS: 'snakiee_chud_coins',
+    UNLOCKED_SKINS: 'snakiee_unlocked_skins',
+    UNLOCKED_SKIN: 'snakiee_equipped_skin',
+    MUTED: 'snakiee_muted'
+  };
+
+  // ---------- 2. SNAKES CATALOG ----------
+  const SKINS = [
+    {
+        id: 'larper',
+        name: 'THE LARPER',
+        price: 0,
+        perk: 'Starter Snake • No Extra Powers',
+        head: '#8c9b3c',
+        body: '#5b6628',
+        outline: '#362614',
+        coinMult: 1,
+        invisBonusMs: 0,
+        magnet: false,
+        eatGhosts: false
+    },
+    {
+        id: 'chud_snake',
+        name: 'CHUD SNAKE',
+        price: 40,
+        perk: '1.5x Chud Coins • Classic Toxic Chud Look',
+        head: 'a8ff00',
+        body: '#4e8a00',
+        outline: '#1e3800',
+        coinMult: 1.5,
+        invisBonusMs: 1000,
+        magnet: false,
+        eatGhosts: false
+    },
+    {
+        id: 'cyber_viper',
+        name: 'CYBER VIPER',
+        price: 60,
+        perk: '1.5x Chud Coins • Coin Magnet',
+        head: '#7df9ff',
+        body: '00a8b5',
+        outline: '#00a8b5',
+        coinMult: 1.5,
+        invisBonusMs: 1000,
+        magnet: true,
+        eatGhosts: false
+    },
+    {
+        id: 'ghost_slayer',
+        name: 'GHOST SLAYER',
+        price: 95,
+        perk: '2x Chud Coins • Eat Ghosts While Invisible (+3 PTS)',
+        head: '#ff69b4',
+        body: '#b026ff',
+        outline: '#360854',
+        coinMult: 2,
+        invisBonusMs: 2500,
+        magnet: true,
+        eatGhosts: true
+    }
+];
