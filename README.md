@@ -37,7 +37,7 @@ Built as a single self-contained `index.html` file using HTML5 Canvas, CSS3, and
 
 ## 🕹️ Play Live
 
-Once deployed with GitHub Pages, add your live link here:
+link here:
 https://meowtherronldo.github.io/Catgame/
 
 ---
