@@ -694,3 +694,39 @@ sfxDie() { this.playTone(220, 'sawtooth', 0.25, 0.12); setTimeout(() => this.pla
     }
     window.addEventListener('pointerdown', handleFirstGesture);
     window.addEventListener('keydown', handleFirstGesture);
+
+    // ---------- 5. DOM REFERENCES ----------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const hudScore = document.getElementById('hudScore');
+    const hudHigh = document.getElementById('hudHigh');
+    const hudCoins = document.getElementById('hudCoins');
+    const powerBadges = document.getElementById('powerBadges');
+    const toastEl = document.getElementById('toast');
+    const activeSnakeLabel = document.getElementById('activeSnakeLabel');
+
+    const menuOverlay = document.getElementById('menuOverlay');
+    const infoOverlay = document.getElementById('infoOverlay');
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const shopOverlay = document.getElementById('shopOverlay');
+
+    const btnMute = document.getElementById('btnMute');
+    const btnStart = document.getElementById('btnStart');
+    const btnMenuShop = document.getElementById('btnMenuShop');
+    const btnShopTop = document.getElementById('btnShopTop');
+    const btnInfo = document.getElementById('btnInfo');
+    const btnCloseInfo = document.getElementById('btnCloseInfo');
+    const btnResume = document.getElementById('btnResume');
+    const btnPauseMenu = document.getElementById('btnPauseMenu');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnGoShop = document.getElementById('btnGoShop');
+     const btnGoMenu = document.getElementById('btnGoMenu');
+     const btnCloseShop = document.getElementById('btnCloseShop');
+
+     const deathReasonEl = document.getElementById('deathReason');
+     const goScoreEl = document.getElementById('goScore');
+     const goHighEl = document.getElementById('goHigh');
+     const goCoinsEl = document.getElementById('goCoins');
+
