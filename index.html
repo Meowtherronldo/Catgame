@@ -1001,3 +1001,209 @@ function updateDifficultyAndGhosts() {
     }
 }
 
+// ---------- 9. GAME LOOP & LOGIC ----------
+    function startGame() {
+      AudioEngine.unlockAndStart();
+      AudioEngine.setMode('game');
+
+      const mid = Math.floor(GRID / 2);
+      snake = [
+        { x: mid, y: mid },
+        { x: mid - 1, y: mid },
+        { x: mid - 2, y: mid }
+      ];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+
+      score = 0;
+      sessionCoins = 0;
+      wallInset = 0;
+      highestGhostCountSpawned = 0;
+
+      ghosts = [];
+      poisonClouds = [];
+      food = null;
+      coinItem = null;
+      speedItem = null;
+      invisItem = null;
+      wallPassItem = null;
+
+      speedTimer = 0;
+      invisTimer = 0;
+      wallPassTimer = 0;
+
+      moveAccum = 0;
+      ghostAccum = 0;
+
+      spawnFood();
+      spawnCoin();
+
+      gameState = 'playing';
+      hideAllOverlays();
+      updateHUD();
+    }
+
+    function triggerGameOver(reason) {
+      gameState = 'gameover';
+      AudioEngine.sfxDie();
+      AudioEngine.setMode('menu');
+
+      if (score > highScore) highScore = score;
+      saveData();
+
+      deathReasonEl.textContent = reason;
+      goScoreEl.textContent = score;
+      goHighEl.textContent = highScore;
+      goCoinsEl.textContent = `+${sessionCoins}`;
+
+      hideAllOverlays();
+      gameOverOverlay.classList.remove('hidden');
+      updateHUD();
+    }
+
+    function stepSnake() {
+      dir = nextDir;
+      let nx = snake[0].x + dir.x;
+      let ny = snake[0].y + dir.y;
+
+      // Wall collision or Wall Pass wrap
+      if (!inArena(nx, ny)) {
+        if (wallPassTimer > 0) {
+          if (nx < wallInset) nx = GRID - 1 - wallInset;
+          else if (nx >= GRID - wallInset) nx = wallInset;
+          if (ny < wallInset) ny = GRID - 1 - wallInset;
+          else if (ny >= GRID - wallInset) ny = wallInset;
+        } else {
+          triggerGameOver('YOU HIT A WALL');
+          return;
+        }
+    }
+
+    // Self collision (safe while invisible)
+      if (invisTimer <= 0 && snake.some(seg => seg.x === nx && seg.y === ny)) {
+        triggerGameOver('YOU BIT YOURSELF');
+        return;
+      }
+
+      // Poison Gas collision (safe while invisible)
+      if (invisTimer <= 0 && poisonClouds.some(p => p.x === nx && p.y === ny)) {
+        triggerGameOver('INHALED POISON GAS');
+        return;
+      }
+
+      snake.unshift({ x: nx, y: ny });
+
+      let ateFood = false;
+      if (food && nx === food.x && ny === food.y) {
+        ateFood = true;
+        score += 1;
+        AudioEngine.sfxEat();
+        spawnFood();
+        spawnPowerUpsIfEligible();
+        updateDifficultyAndGhosts();
+      }
+
+      // Chud Coin collection (with optional magnet perk)
+      const skin = getSkin();
+      if (coinItem) {
+        const dist = Math.abs(nx - coinItem.x) + Math.abs(ny - coinItem.y);
+        if (dist === 0 || (skin.magnet && dist <= 2)) {
+          const gained = Math.max(1, Math.round(1 * skin.coinMult));
+          chudCoins += gained;
+          sessionCoins += gained;
+          saveData();
+          AudioEngine.sfxCoin();
+          spawnCoin();
+        }
+    }
+
+    // Speed Frenzy power-up
+      if (speedItem && nx === speedItem.x && ny === speedItem.y) {
+        speedTimer = 6000;
+        speedItem = null;
+        AudioEngine.sfxPower();
+        showToast('⚡ SPEED FRENZY!', '#ffa500');
+      }
+
+      // Wall Pass power-up
+      if (wallPassItem && nx === wallPassItem.x && ny === wallPassItem.y) {
+        wallPassTimer = 7000;
+        wallPassItem = null;
+        AudioEngine.sfxPower();
+        showToast('🌀 WALL PASS ACTIVE!', '#ff4fa3');
+      }
+
+      // Invisibility power-up
+      if (invisItem && nx === invisItem.x && ny === invisItem.y) {
+        invisTimer = 6000 + skin.invisBonusMs;
+        invisItem = null;
+        AudioEngine.sfxPower();
+        showToast('👻 INVISIBLE MODE!', '#00f3ff');
+      }
+
+      if (!ateFood) {
+        snake.pop();
+      }
+
+      checkGhostCollision();
+      updateHUD();
+    }
+
+    function stepGhosts() {
+      const head = snake[0];
+      if (!head) return;
+
+      ghosts.forEach(g => {
+        if (g.spawnTimer > 0) return;
+
+        const dirs = [
+          { x: 1, y: 0 },
+          { x: -1, y: 0 },
+          { x: 0, y: 1 },
+          { x: 0, y: -1 }
+        ];
+        const choices = dirs.filter(d => inArena(g.x + d.x, g.y + d.y));
+        if (!choices.length) return;
+
+        let pick;
+        const dynamicChase = Math.min(0.92, g.chase + Math.floor(score / 10) * 0.08);
+        if (Math.random() < dynamicChase && invisTimer <= 0) {
+          choices.sort((a, b) => {
+            const da = Math.abs(g.x + a.x - head.x) + Math.abs(g.y + a.y - head.y);
+            const db = Math.abs(g.x + b.x - head.x) + Math.abs(g.y + b.y - head.y);
+            return da - db;
+          });
+          pick = choices[0];
+        } else {
+          pick = choices[Math.floor(Math.random() * choices.length)];
+        }
+        g.x += pick.x;
+        g.y += pick.y;
+      });
+
+      checkGhostCollision();
+    }
+
+    function checkGhostCollision() {
+      const head = snake[0];
+      if (!head) return;
+      const skin = getSkin();
+
+      for (let i = ghosts.length - 1; i >= 0; i--) {
+        const g = ghosts[i];
+        if (g.spawnTimer > 0) continue;
+        if (g.x === head.x && g.y === head.y) {
+          if (invisTimer > 0) {
+            if (skin.eatGhosts) {
+              ghosts.splice(i, 1);
+              score += 3;
+              AudioEngine.sfxPower();
+              showToast(`ATE ${g.name}! +3 PTS`, '#ff69b4');
+            }
+          } else {
+            triggerGameOver(`CAUGHT BY ${g.name}`);
+            return;
+          }
+        }
+    }
+}
