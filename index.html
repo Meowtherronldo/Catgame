@@ -766,3 +766,113 @@ sfxDie() { this.playTone(220, 'sawtooth', 0.25, 0.12); setTimeout(() => this.pla
        let lastTime = 0;
        let animTime = 0;
        let toastTimeout = null;
+
+        // ---------- 7. UI HELPERS ----------
+        function showToast(msg, color = '#ffd700') {
+            toastEl.textContent = msg;
+            toastEl.style.borderColor = color;
+            toastEl.style.color = color;
+            toastEl.classList.add('show');
+             if (toastTimeout) clearTimeout(toastTimeout);
+             toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
+
+        function updateHUD() {
+            hudScore.textContent = score;
+            hudHigh.textContent = highScore;
+            hudCoins.textContent = chudCoins;
+            shopBalance.textContent = chudCoins;
+            activeSnakeLabel.textContent = getSkin().name;
+            btnMute.textContent = isMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
+
+            powerBadges.innerHTML = '';
+            if (speedTimer > 0) {
+                powerBadges.innerHTML += `<span class="badge speed">⚡ ${(speedTimer / 1000).toFixed(1)}s</span>`;
+            }
+            if (invisTimer > 0) {
+                powerBadges.innerHTML += `<span class="badge invis">👻 ${(invisTimer / 1000).toFixed(1)}s</span>`;
+            }
+            if (wallPassTimer > 0) {
+                powerBadges.innerHTML += `<span class="badge wall">🌀 ${(wallPassTimer / 1000).toFixed(1)}s</span>`;
+            }
+        }
+
+        function hideAllOverlays() {
+            menuOverlay.classList.add('hidden');
+            infoOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            shopOverlay.classList.add('hidden');
+        }
+
+        function goToMenu() {
+            gameState = 'menu';
+            hideAllOverlays();
+            menuOverlay.classList.remove('hidden');
+            AudioEngine.setMode('menu');
+            updateHUD();
+        }
+
+        function renderShop() {
+            shopBalance.textContent = chudCoins;
+            shopGrid.innerHTML = '';
+            SKINS.forEach(s => {
+                const owned = unlockedSkins.includes(s.id);
+                const equipped = equippedSkinId === s.id;
+                const card = document.createElement('div');
+                card.className = 'skin-card' + (equipped ? ' equipped' : '');
+                card.innerHTML = `
+                <div class="skin-preview">
+                    <span class="skin-seg" style="background:${s.head}; border-color:${s.outline};"></span>
+                    <span class="skin-seg" style="background:${s.body}; border-color:${s.outline};"></span>
+                    <span class="skin-seg" style="background:${s.body}; border-color:${s.outline};"></span>
+                    </div>
+                    <div class="skin-name">${s.name}</div>
+                    <div class="skin-perk">${s.perk}</div>
+                    <button class="small ${equipped ? '' : (owned ? 'primary' : 'gold')}">
+                        ${equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : `BUY ${s.price}`)}
+          </button>
+          `;
+          const btn = card.querySelector('button');
+          btn.onclick = () => {
+            if (owned) {
+                equippedSkinId = s.id;
+                saveData();
+                AudioEngine.sfxCoin();
+                } else if (chudCoins >= s.price) {
+                    chudCoins -= s.price;
+                    unlockedSkins.push(s.id);
+                    equippedSkinId = s.id;
+                    saveData();
+                    AudioEngine.sfxPower();
+                    showToast(`UNLOCKED ${s.name}!`, '#00f3ff');
+                    } else {
+                        showToast('NOT ENOUGH CHUD COINS!', '#ff3355');
+                    }
+                    renderShop();
+                    updateHUD();
+                };
+                shopGrid.appendChild(card);
+            });
+        }
+
+        function openShop(target) {
+            returnFromShop = target || 'menu';
+            gameState = 'shop';
+            hideAllOverlays();
+            renderShop();
+            shopOverlay.classList.remove('hidden');
+        }
+
+        function closeShop() {
+            hideAllOverlays();
+            if (returnFromShop === 'gameover') {
+                gameState = 'gameover';
+                gameOverOverlay.classList.remove('hidden');
+                } else if (returnFromShop === 'paused') {
+                    gameState = 'paused';
+                    pauseOverlay.classList.remove('hidden');
+                    } else {
+                        goToMenu();
+                    }
+                }
