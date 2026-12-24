@@ -424,4 +424,20 @@ button.small {
             <span style="font-size:7px; color:var(--muted);">SNAKE: <span id="activeSnakeLabel" style="color:var(--accent);">THE LARPER</span><span>
             </div>
         </div>
-        
+
+        <!-- Info Overlay -->
+         <div class="overlay hidden" id="infoOverlay">
+            <h2 class="ov-title" style="font-size:16px;">GAME INFO</h2>
+            <div class="legend">
+            <div class="legend-item"><span class="swatch" style="background:#39ff14;"></span> FOOD (+1 PT) - GROW &amp; SCORE</div>
+            <div class="legend-item"><span class="swatch" style="background:#ffd700; border-radius:50%;"></span> CHUD COIN - BUY SNAKES</div>
+            <div class="legend-item"><span class="swatch" style="background:#ff3355;"></span> GHOSTS @ 5/10/15/20/25/30+ PTS</div>
+            <div class="legend-item"><span class="swatch" style="background:#ffa500;"></span> ⚡ SPEED @ 8+ PTS (FRENZY)</div>
+            <div class="legend-item"><span class="swatch" style="background:#00f3ff;"></span> 👻 INVIS @ 15+ PTS (SAFE)</div>
+            <div class="legend-item"><span class="swatch" style="background:#ff4fa3;"></span> 🌀 WALL PASS @ 10+ PTS (WRAP)</div>
+            <div class="legend-item"><span class="swatch" style="background:#b026ff;"></span> WALL SHRINK @ 15/25/35/45</div>
+            <div class="legend-item"><span class="swatch" style="background:#6cff00; border-radius:50%;"></span> ☠ POISON GAS @ 20+ PTS</div>
+            </div>
+            <p class="ov-sub" style="font-size:7px; color:#b8b8e0;">MULTIPLE POWER-UPS CAN BE ACTIVE AT THE SAME TIME!</p>
+            <button class="primary" id="btnCloseInfo">BACK</button>
+            </div>
