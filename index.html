@@ -876,3 +876,128 @@ sfxDie() { this.playTone(220, 'sawtooth', 0.25, 0.12); setTimeout(() => this.pla
                         goToMenu();
                     }
                 }
+
+                // ---------- 8. ARENA & SPAWN HELPERS ----------
+                function inArena(x, y) {
+      return x >= wallInset && x < GRID - wallInset && y >= wallInset && y < GRID - wallInset;
+    }
+
+    function isOccupied(x, y) {
+      if (snake.some(s => s.x === x && s.y === y)) return true;
+      if (food && food.x === x && food.y === y) return true;
+      if (coinItem && coinItem.x === x && coinItem.y === y) return true;
+      if (speedItem && speedItem.x === x && speedItem.y === y) return true;
+      if (invisItem && invisItem.x === x && invisItem.y === y) return true;
+      if (wallPassItem && wallPassItem.x === x && wallPassItem.y === y) return true;
+      if (poisonClouds.some(p => p.x === x && p.y === y)) return true;
+      if (ghosts.some(g => g.x === x && g.y === y)) return true;
+      return false;
+    }
+
+    function randomFreeCell(minDistFromHead = 0, avoidFront = false) {
+      const head = snake[0];
+      for (let i = 0; i < 400; i++) {
+        const x = wallInset + Math.floor(Math.random() * (GRID - wallInset * 2));
+        const y = wallInset + Math.floor(Math.random() * (GRID - wallInset * 2));
+        if (isOccupied(x, y)) continue;
+        if (head && minDistFromHead > 0) {
+          const dist = Math.abs(x - head.x) + Math.abs(y - head.y);
+          if (dist < minDistFromHead) continue;
+        }
+        if (head && avoidFront) {
+          const dx = x - head.x;
+          const dy = y - head.y;
+          if (dir.x === 1 && dy === 0 && dx > 0 && dx <= 7) continue;
+          if (dir.x === -1 && dy === 0 && dx < 0 && dx >= -7) continue;
+          if (dir.y === 1 && dx === 0 && dy > 0 && dy <= 7) continue;
+          if (dir.y === -1 && dx === 0 && dy < 0 && dy >= -7) continue;
+        }
+        return { x, y };
+    }
+    return { x: wallInset + 1, y: wallInset + 1 };
+}
+
+function spawnFood() {
+    food = randomFreeCell(0);
+}
+
+function spawnCoin() {
+      coinItem = randomFreeCell(1);
+}
+
+function spawnPowerUpsIfEligible() {
+      if (score >= 8 && !speedItem && Math.random() < 0.35) {
+        const pos = randomFreeCell(2);
+        speedItem = { x: pos.x, y: pos.y, ttl: POWERUP_LIFETIME };
+      }
+      if (score >= 10 && !wallPassItem && Math.random() < 0.35) {
+        const pos = randomFreeCell(2);
+        wallPassItem = { x: pos.x, y: pos.y, ttl: POWERUP_LIFETIME };
+      }
+      if (score >= 15 && !invisItem && Math.random() < 0.32) {
+        const pos = randomFreeCell(2);
+        invisItem = { x: pos.x, y: pos.y, ttl: POWERUP_LIFETIME };
+      }
+      const targetClouds = score >= 20 ? Math.min(4, 1 + Math.floor((score - 20) / 10)) : 0;
+      while (poisonClouds.length < targetClouds) {
+        const pos = randomFreeCell(5, true);
+        poisonClouds.push({ x: pos.x, y: pos.y, phase: Math.random() * 10 });
+        if (poisonClouds.length === 1) {
+          showToast('☠ POISON GAS APPEARED!', '#6cff00');
+        }
+    }
+}
+
+function updateDifficultyAndGhosts() {
+      // Progressive wall shrinking
+      let targetInset = 0;
+      if (score >= 45) targetInset = 4;
+      else if (score >= 35) targetInset = 3;
+      else if (score >= 25) targetInset = 2;
+      else if (score >= 15) targetInset = 1;
+
+      if (targetInset > wallInset) {
+        wallInset = targetInset;
+        showToast('WALLS SHRUNK!', '#b026ff');
+        if (food && !inArena(food.x, food.y)) spawnFood();
+        if (coinItem && !inArena(coinItem.x, coinItem.y)) spawnCoin();
+        if (speedItem && !inArena(speedItem.x, speedItem.y)) speedItem = null;
+        if (invisItem && !inArena(invisItem.x, invisItem.y)) invisItem = null;
+        if (wallPassItem && !inArena(wallPassItem.x, wallPassItem.y)) wallPassItem = null;
+        poisonClouds = poisonClouds.filter(p => inArena(p.x, p.y));
+        ghosts.forEach(g => {
+          g.x = Math.max(wallInset, Math.min(GRID - 1 - wallInset, g.x));
+          g.y = Math.max(wallInset, Math.min(GRID - 1 - wallInset, g.y));
+        });
+      }
+
+      // Progressive Pac-Man ghosts (5, 10, 15, 20, 25, 30+)
+      const targetGhosts = Math.min(6, Math.floor(score / 5));
+      const ghostPalette = [
+        { name: 'BLINKY', color: '#ff3355', chase: 0.45 },
+        { name: 'PINKY',  color: '#ff99cc', chase: 0.40 },
+        { name: 'INKY',   color: '#00f3ff', chase: 0.35 },
+        { name: 'CLYDE',  color: '#ffaa00', chase: 0.30 },
+        { name: 'VIOLET', color: '#b026ff', chase: 0.50 },
+        { name: 'REAPER', color: '#6cff00', chase: 0.55 }
+      ];
+
+      while (ghosts.length < targetGhosts) {
+        const idx = ghosts.length;
+        const spec = ghostPalette[idx % ghostPalette.length];
+        const pos = randomFreeCell(7, true);
+        ghosts.push({
+          x: pos.x,
+          y: pos.y,
+          color: spec.color,
+          name: spec.name,
+          chase: spec.chase,
+          spawnTimer: 1500
+        });
+        if (ghosts.length > highestGhostCountSpawned) {
+          highestGhostCountSpawned = ghosts.length;
+          showToast(`${spec.name} ENTERED!`, spec.color);
+        }
+    }
+}
+
