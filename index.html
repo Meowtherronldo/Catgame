@@ -388,3 +388,40 @@ button.small {
     box-shadow: 0 6px 0 #04040a;
     line-height: 1.6;
 }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+<!-- Left Side Panel: Scoreboard, Controls & Power-ups -->
+ <div class="side-panel">
+    <div class="top-bar>"
+        <div class="brand">
+            SNAKIEE!
+            <span>PACMAN EDITION</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">HIGH</span>
+                <span class="start-val cyan" id="hudHigh">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">CHUD COINS</span>
+                    <span class="stat-val gold" id="hudCoins">0</span>
+             </div>
+            </div>
+            </div>
+            <div class="power-bar">
+            <div style="display:flex; flex-direction:column; gap:6px;"
+            <button class="small" id="btnMute">AUDIO: ON</button>
+            <button class="small" id="btnShopTop">SNAKES SHOP</button>
+            </div>
+            <span style="font-size: 7px; color:var(--muted); margin-top:4px;">ACTIVE POWER-UPS</span>
+            <div class="badges" id="powerBadges"></div>
+        </div>
+
+        <div class="controls-bar">
+            <span style="font-size:7px; color:var(--muted);">DESKTOP PC • ARROWS / WASD</span>
+            <span style="font-size:7px; color:var(--muted);">ESC: PAUSE</span>"
+            <span style="font-size:7px; color:var(--muted);">SNAKE: <span id="activeSnakeLabel" style="color:var(--accent);">THE LARPER</span><span>
+            </div>
+        </div>
+        
