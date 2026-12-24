@@ -441,3 +441,48 @@ button.small {
             <p class="ov-sub" style="font-size:7px; color:#b8b8e0;">MULTIPLE POWER-UPS CAN BE ACTIVE AT THE SAME TIME!</p>
             <button class="primary" id="btnCloseInfo">BACK</button>
             </div>
+
+            <!-- Pause Overlay -->
+             <div class="overlay hidden" id="pauseOverlay">
+                <h2 class="ov-title">PAUSED</h2>
+                <p class="ov-sub">PRESS ESC TO RESUME</p>
+                <div class="btn-row">
+                    <button class="primary" id="btnResume">RESUME</button>
+                    <button id="btnPauseMenu">MENU</button>
+                </div>
+             </div>
+
+             <!-- Game Over Overlay -->
+              <div class="overlay hidden" id="gameOverOverlay">
+                <h2 class="ov-title danger">YOU'VE LOST,<br>TRY AGAIN CHUD</h2>
+                <p class="ov-sub" id="deathReason" style="color:#ffd700;">YOU HIT A WALL</p>
+                <div class="hud-stats" style="margin:6px 0;">
+                <div class="stat-box">
+                    <span class="stat-label">SCORE</span>
+                    <span class="stat-val" id="goScore">0</span>
+                    </div>
+                <div class="stat-box">
+                    <span class="stat-label">HIGH</span>
+                    <span class="stat-val cyan" id="goHigh">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">COINS EARNED</span>
+                    <span class="stat-val gold" id="goCoins">+0</span>
+                </div>
+                </div>
+                <div class="btn-row">
+                    <button class="primary" id="btnRestart">PLAY AGAIN</button>
+                    <button class="gold" id="btnGoShop">SNAKES SHOP</button>
+                    <button id="btnGoMenu">MENU</button>
+                </div>
+              </div>
+
+              <!-- Snakes Shop Overlay -->
+               <div class="overlay hidden" id="shopOverlay">
+                <h2 class="ov-title" style="font-size:15px;">SNAKES SHOP</h2>
+                <p class="ov-sub" style="color:#ffd700;">BALANCE: <span id="shopBalance">0</span> CHUD COINS</p>
+                <div class="shop-grid" id="shopGrid"></div>
+                <button class="primary" id="btnCloseShop">BACK</button>
+               </div>
+            </div>
+        </div>
