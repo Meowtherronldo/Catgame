@@ -576,3 +576,121 @@ function saveData() {
 function getSkin() {
     return SKINS.find(s => s.id === equippedSkinsId) || SKINS[0];
 }
+
+// ---------- 4. AUDIO ENGINE (NO OVERLAP / CLEAN MUTE) ----------
+const AudioEngine = {
+    ctx: null,
+    unlocked: false,
+    musicTimer: null,
+    musicStep: 0,
+    mode: 'menu',
+
+    unlockAndStart() {
+        if (isMuted) return;
+        if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+    }
+    this.unlocked = true;
+    if (this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => {
+            if (!isMuted && !this.musicTimer) this.startMusicLoop();
+    });
+} else if (!this.musicTimer) {
+    this.startMusicLoop();
+}
+    },
+
+    setMuted(muted) {
+        isMuted = muted;
+        saveData();
+        if (isMuted) {
+            this.stopMusic();
+            if (this.ctx && this.ctx.state === 'running') {
+                this.ctx.suspend();
+        }
+    } else {
+        this.unlocked = true;
+        if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContent;
+            if (AC) this.ctx = new AC();
+        }
+        if (this.ctx) {
+            this.ctx.resume().then(() => {
+                if (!isMuted) this.startMusicLoop();
+            });
+        }
+    }
+},
+
+setMode(newMode) {
+    if (this.mode === newMode && this.musicTimer) return;
+    this.mode = newMode;
+    this.musicStep = 0;
+    this.stopMusic();
+    if (this.unlocked && !isMuted) {
+        this.startMusicLoop();
+    }
+},
+
+stopMusic() {
+    if (this.musicTimer !== null) {
+        clearInterval(this.musicTimer);
+        this.musicTimer = null;
+    }
+},
+
+startMusicLoop() {
+    this.stopMusic();
+    if (isMuted || !this.ctx || !this.unlocked) return;
+
+    const menuNotes = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 392.0];
+    const gameNotes = [196.0, 246.9, 293.7, 392.0, 293.7, 329.6, 261.6, 246.9];
+    const currentMode = this.mode;
+    const tempo = currentMode === 'menu' ? 280 : 180;
+
+    this.musicTimer = setInterval(() => {
+        if (isMuted || !this.ctx || this.ctx.state !== 'running' || this.mode !== currentMode) {
+            if (isMuted) this.stopMusic();
+            return;
+        }
+        const seq = currentMode === 'menu' ? menuNotes : gameNotes;
+        const freq = seq[this.music.Step % seq.length];
+        this.musicStep++;
+        this.playTone(freq, currentMode === 'menu' ? 'triangle' : 'square', currentMode === 'menu' ? 0.14 : 0.08, 0.045);
+    }, tempo);
+},
+
+playTone(freq, type = 'square', duration = 0.09, vol = 0.08) {
+    if (isMuted || !this.ctx || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+},
+
+sfxEat() { this.playTone(520, 'square', 0.07, 0.09); setTimeout(() => this.playTone(720, 'square', 0.08, 0.08), 45); },
+sfxCoin() { this.playtone(880, 'triangle', 0.07, 0.1); setTimeout(() => this.playTone(1320, 'triangle', 0.12, 0.09), 50); },
+sfxPower() { this.playTone(400, 'sawtooth', 0.08, 0.09); setTimeout(() => this.playTone(620, 'sawtooth', 0.08, 0.09), 60); setTimeout(() => this.playTone(900, 'sawtooth', 0.14, 0.09), 120); },
+sfxDie() { this.playTone(220, 'sawtooth', 0.25, 0.12); setTimeout(() => this.playTone(140, 'sawtooth', 0.35, 0.12), 180); }
+};
+
+ function handleFirstGesture(e) {
+     if (isMuted) return;
+     if (e && e.target && e.target.closest && e.target.closest('#btnMute')) return;
+     if (!AudioEngine.unlocked) {
+        AudioEngine.unlockAndStart();
+        window.removeEventListener('pointerdown', handleFirstGesture);
+        window.removeEventListener('keydown', handleFirstGesture);
+     }
+    }
+    window.addEventListener('pointerdown', handleFirstGesture);
+    window.addEventListener('keydown', handleFirstGesture);
